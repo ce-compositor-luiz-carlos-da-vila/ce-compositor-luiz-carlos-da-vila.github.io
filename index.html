@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Caixa Escolar Fácil — Caixas e Tópicos de Verbas</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- AVISO FLUTUANTE -->
+  <div id="aviso-sistema" class="aviso-sistema" role="status" aria-live="polite" hidden></div>
+
+  <!-- =========================================================
+       TELA 0: ENTRADA SEGURA COM SENHA DE 4 NÚMEROS
+       ========================================================= -->
+  <section id="tela-acesso" class="tela-acesso" aria-label="Entrada no sistema">
+    <div class="cartao-acesso">
+      <div class="marca-acesso">
+        <div class="emblema-sistema" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V9l7-4 7 4v12"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="titulo-acesso">Caixa Escolar Fácil</h1>
+          <p id="subtitulo-escola" class="subtitulo-acesso">CE COMPOSITOR LUIZ CARLOS DA VILA</p>
+        </div>
+      </div>
+
+      <p class="instrucao-pin">Digite sua senha de 4 números para entrar</p>
+
+      <div class="pin-bolinhas" aria-label="Senha digitada">
+        <span class="pin-bolinha" data-pos="0"></span>
+        <span class="pin-bolinha" data-pos="1"></span>
+        <span class="pin-bolinha" data-pos="2"></span>
+        <span class="pin-bolinha" data-pos="3"></span>
+      </div>
+
+      <p id="erro-pin" class="mensagem-erro" role="alert" hidden></p>
+
+      <div class="teclado-pin" role="group" aria-label="Teclado numérico da senha">
+        <button type="button" class="tecla-pin" data-digito="1">1</button>
+        <button type="button" class="tecla-pin" data-digito="2">2</button>
+        <button type="button" class="tecla-pin" data-digito="3">3</button>
+        <button type="button" class="tecla-pin" data-digito="4">4</button>
+        <button type="button" class="tecla-pin" data-digito="5">5</button>
+        <button type="button" class="tecla-pin" data-digito="6">6</button>
+        <button type="button" class="tecla-pin" data-digito="7">7</button>
+        <button type="button" class="tecla-pin" data-digito="8">8</button>
+        <button type="button" class="tecla-pin" data-digito="9">9</button>
+        <button type="button" class="tecla-pin tecla-secundaria" id="btn-limpar-pin">Limpar</button>
+        <button type="button" class="tecla-pin" data-digito="0">0</button>
+        <button type="button" class="tecla-pin tecla-secundaria" id="btn-apagar-pin">Apagar</button>
+      </div>
+
+      <label class="opcao-lembrar">
+        <input type="checkbox" id="chk-lembrar-aparelho" checked />
+        <span>Manter conectado neste aparelho</span>
+      </label>
+
+      <div class="dica-acesso">
+        <p id="texto-dica-pin">
+          <strong>Acesso inicial de teste:</strong> digite <strong>1 2 3 4</strong> para abrir o sistema.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       APLICAÇÃO PRINCIPAL (LIMPA E DIRETA: CAIXAS -> TÓPICOS)
+       ========================================================= -->
+  <div id="app-principal" class="app-container" hidden>
+    <header class="topo-sistema">
+      <div class="topo-interno">
+        <div class="topo-marca">
+          <div class="emblema-pequeno" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/><path d="M5 21V9l7-4 7 4v12"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="topo-nome-escola" class="topo-titulo">CE COMPOSITOR LUIZ CARLOS DA VILA</h1>
+            <p class="topo-subtitulo">Organização de Caixas, Tópicos e Verbas</p>
+          </div>
+        </div>
+
+        <div class="topo-acoes">
+          <button type="button" id="btn-aumentar-letra" class="btn-topo">
+            <svg class="icone-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            <span id="texto-btn-letra">Letra Maior</span>
+          </button>
+
+          <button type="button" id="btn-config-escola" class="btn-topo">
+            <svg class="icone-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Escola e Cópia</span>
+          </button>
+
+          <button type="button" id="btn-sair" class="btn-topo btn-topo-sair">
+            <svg class="icone-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Sair</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="conteudo-principal">
+      <!-- =====================================================
+           TELA 1: MINHAS CAIXAS (VISÃO PRINCIPAL)
+           ===================================================== -->
+      <section id="tela-caixas" aria-label="Minhas Caixas">
+        <div id="faixa-exemplo" class="faixa-exemplo" hidden>
+          <div>
+            <strong>Exemplos prontos:</strong> colocamos algumas caixas de exemplo para você ver como funciona.
+          </div>
+          <button type="button" id="btn-limpar-exemplos" class="btn-secundario-pequeno">
+            Começar do Zero (Limpar Exemplos)
+          </button>
+        </div>
+
+        <!-- RESUMO GERAL DE TODAS AS CAIXAS -->
+        <div class="grade-resumo-geral">
+          <article class="cartao-resumo">
+            <span class="rotulo-resumo">TOTAL QUE ENTROU (TODAS AS CAIXAS)</span>
+            <p id="geral-entradas" class="valor-resumo valor-verde">R$ 0,00</p>
+          </article>
+          <article class="cartao-resumo">
+            <span class="rotulo-resumo">TOTAL QUE SAIU (TODAS AS CAIXAS)</span>
+            <p id="geral-saidas" class="valor-resumo valor-vermelho">R$ 0,00</p>
+          </article>
+          <article id="cartao-geral-saldo" class="cartao-resumo cartao-resumo-destaque">
+            <span class="rotulo-resumo">DINHEIRO SOBRANDO NO TOTAL</span>
+            <p id="geral-saldo" class="valor-resumo valor-azul">R$ 0,00</p>
+          </article>
+        </div>
+
+        <!-- CABEÇALHO E GRADE DE CAIXAS -->
+        <div class="cabecalho-secao">
+          <div>
+            <h2 class="titulo-secao">Minhas Caixas de Verbas</h2>
+            <p class="subtitulo-secao">Clique em uma caixa para abrir os tópicos, contas, informações e movimentar o dinheiro.</p>
+          </div>
+          <button type="button" id="btn-nova-caixa" class="btn-primario-grande">
+            <svg class="icone-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Criar Nova Caixa</span>
+          </button>
+        </div>
+
+        <div id="grade-caixas" class="grade-caixas">
+          <!-- Caixas preenchidas dinamicamente por js/app.js -->
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TELA 2: DENTRO DE UMA CAIXA (TÓPICOS + CONTA + ABAS DE DINHEIRO)
+           ===================================================== -->
+      <section id="tela-caixa-detalhe" aria-label="Detalhes da Caixa" hidden>
+        <!-- TOPO DA CAIXA COM BOTÃO VOLTAR SEMPRE FIXO -->
+        <div class="barra-topo-caixa">
+          <button type="button" id="btn-voltar-caixas" class="btn-voltar">
+            <svg class="icone-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Voltar para as Caixas</span>
+          </button>
+
+          <div class="acoes-topo-caixa">
+            <button type="button" id="btn-editar-caixa-atual" class="btn-secundario">
+              <svg class="icone-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              <span>Editar Caixa</span>
+            </button>
+            <button type="button" id="btn-whatsapp-caixa" class="btn-secundario btn-whatsapp-sec">
+              <span>Enviar no WhatsApp</span>
+            </button>
+            <button type="button" id="btn-imprimir-caixa" class="btn-secundario">
+              <span>Imprimir / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- IDENTIDADE E TOTAIS DA CAIXA INTEIRA -->
+        <div class="painel-cabecalho-caixa">
+          <div>
+            <span class="etiqueta-caixa">CAIXA ABERTA</span>
+            <h2 id="detalhe-caixa-nome" class="titulo-caixa-grande">Nome da Caixa</h2>
+            <p id="detalhe-caixa-desc" class="desc-caixa-grande"></p>
+          </div>
+          <div class="mini-resumo-caixa">
+            <div class="mini-kpi">
+              <span>Entrou na Caixa</span>
+              <strong id="caixa-total-entradas" class="valor-verde">R$ 0,00</strong>
+            </div>
+            <div class="mini-kpi">
+              <span>Saiu da Caixa</span>
+              <strong id="caixa-total-saidas" class="valor-vermelho">R$ 0,00</strong>
+            </div>
+            <div class="mini-kpi">
+              <span>Sobrando na Caixa</span>
+              <strong id="caixa-total-saldo" class="valor-azul">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- TÓPICOS DENTRO DA CAIXA -->
+        <div class="bloco-topicos">
+          <div class="cabecalho-bloco-simples">
+            <h3 class="titulo-bloco">1. Tópicos desta Caixa</h3>
+            <p class="ajuda-bloco">Escolha um tópico para ver a conta, as informações da verba e colocar ou tirar dinheiro.</p>
+          </div>
+          <div id="lista-abas-topicos" class="abas-topicos" role="tablist" aria-label="Tópicos da Caixa">
+            <!-- Preenchido dinamicamente -->
+          </div>
+        </div>
+
+        <!-- PAINEL DO TÓPICO SELECIONADO (INFORMAÇÕES / CONTA + SALDO DO TÓPICO) -->
+        <div class="painel-topico-ativo">
+          <div class="topico-cabecalho">
+            <div>
+              <span class="etiqueta-topico">TÓPICO SELECIONADO</span>
+              <h3 id="topico-ativo-nome" class="titulo-topico-ativo">Nome do Tópico</h3>
+            </div>
+            <button type="button" id="btn-editar-topico-atual" class="btn-secundario">
+              <svg class="icone-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              <span>Editar Tópico e Informações</span>
+            </button>
+          </div>
+
+          <!-- INFORMAÇÕES DA CONTA E DA VERBA -->
+          <div class="grade-info-topico">
+            <div class="box-info-item">
+              <span class="box-info-rotulo">CONTA BANCÁRIA / ONDE ESTÁ O DINHEIRO</span>
+              <p id="topico-info-conta" class="box-info-valor">Não informada (clique em Editar Tópico para preencher)</p>
+            </div>
+            <div class="box-info-item">
+              <span class="box-info-rotulo">ORIGEM DA VERBA</span>
+              <p id="topico-info-origem" class="box-info-valor">Não informada</p>
+            </div>
+            <div class="box-info-item box-info-largo">
+              <span class="box-info-rotulo">INFORMAÇÕES E ANOTAÇÕES IMPORTANTES</span>
+              <p id="topico-info-obs" class="box-info-valor">Nenhuma anotação cadastrada neste tópico.</p>
+            </div>
+          </div>
+
+          <!-- VALORES SOMENTE DESTE TÓPICO -->
+          <div class="grade-saldo-topico">
+            <div class="kpi-topico">
+              <span>Entrou neste Tópico</span>
+              <strong id="topico-total-entradas" class="valor-verde">R$ 0,00</strong>
+            </div>
+            <div class="kpi-topico">
+              <span>Saiu deste Tópico</span>
+              <strong id="topico-total-saidas" class="valor-vermelho">R$ 0,00</strong>
+            </div>
+            <div id="kpi-topico-saldo-box" class="kpi-topico kpi-topico-destaque">
+              <span>Sobrou neste Tópico</span>
+              <strong id="topico-total-saldo" class="valor-azul">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <!-- ABAS INTERNAS DO TÓPICO: EXTRATO | COLOCAR DINHEIRO | TIRAR DINHEIRO -->
+          <div class="abas-dinheiro-barra" role="tablist" aria-label="Ações de dinheiro neste tópico">
+            <button type="button" id="aba-btn-extrato" class="aba-dinheiro ativa" data-aba="extrato">
+              <span>Entradas e Saídas (Extrato)</span>
+            </button>
+            <button type="button" id="aba-btn-entrada" class="aba-dinheiro aba-dinheiro-entrada" data-aba="entrada">
+              <span>+ Colocar Dinheiro (Entrada)</span>
+            </button>
+            <button type="button" id="aba-btn-saida" class="aba-dinheiro aba-dinheiro-saida" data-aba="gasto">
+              <span>- Tirar Dinheiro (Saída / Gasto)</span>
+            </button>
+          </div>
+
+          <!-- CONTEÚDO DA ABA 1: EXTRATO DO TÓPICO -->
+          <div id="painel-aba-extrato" class="conteudo-aba-dinheiro">
+            <div class="cabecalho-extrato">
+              <h4 class="titulo-extrato">Movimentações deste Tópico</h4>
+              <span id="contador-movimentacoes" class="contador-mov">0 lançamentos</span>
+            </div>
+            <div id="lista-movimentacoes" class="lista-movimentacoes">
+              <!-- Preenchido dinamicamente -->
+            </div>
+          </div>
+
+          <!-- CONTEÚDO DAS ABAS 2 E 3: FORMULÁRIO DIRETO DE COLOCAR OU TIRAR DINHEIRO -->
+          <div id="painel-aba-formulario" class="conteudo-aba-dinheiro" hidden>
+            <form id="form-movimentacao" class="form-dinheiro-direto" novalidate>
+              <h4 id="titulo-form-mov" class="titulo-form-mov">Colocar Dinheiro neste Tópico</h4>
+
+              <div class="grade-dupla-campos">
+                <div class="grupo-campo">
+                  <label for="input-mov-valor" class="rotulo-grande">Valor em Reais (R$)</label>
+                  <div class="campo-dinheiro-envolve">
+                    <span class="prefixo-reais" aria-hidden="true">R$</span>
+                    <input
+                      id="input-mov-valor"
+                      type="text"
+                      inputmode="numeric"
+                      class="campo-valor-gigante"
+                      placeholder="0,00"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                  <p class="ajuda-campo">Digite só os números (ex.: 15000 para R$ 150,00).</p>
+                </div>
+
+                <div class="grupo-campo">
+                  <label for="input-mov-data" class="rotulo-grande">Data</label>
+                  <input id="input-mov-data" type="date" class="campo-texto-grande" required />
+                </div>
+              </div>
+
+              <div class="grupo-campo">
+                <label for="input-mov-descricao" id="rotulo-mov-descricao" class="rotulo-grande">
+                  De onde veio este dinheiro / Informação
+                </label>
+                <input
+                  id="input-mov-descricao"
+                  type="text"
+                  class="campo-texto-grande"
+                  placeholder="Ex.: Repasse recebido, compra de material, pagamento de conta..."
+                  maxlength="160"
+                  required
+                />
+              </div>
+
+              <!-- FOTO DA NOTINHA / COMPROVANTE (OPCIONAL) -->
+              <div class="bloco-anexo-simples">
+                <p class="rotulo-grande">Comprovante / Foto da Notinha (Opcional)</p>
+                <div class="botoes-anexo-linha">
+                  <button type="button" id="btn-mov-camera" class="btn-secundario">
+                    Tirar Foto pela Câmera
+                  </button>
+                  <button type="button" id="btn-mov-arquivo" class="btn-secundario">
+                    Escolher Foto ou PDF
+                  </button>
+                </div>
+                <input id="input-mov-camera" type="file" accept="image/*" capture="environment" hidden />
+                <input id="input-mov-arquivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden />
+
+                <div id="preview-mov-box" class="preview-notinha-box" hidden>
+                  <div id="preview-mov-conteudo" class="preview-notinha-conteudo"></div>
+                  <div class="preview-notinha-acoes">
+                    <button type="button" id="btn-mov-zoom" class="btn-secundario">Dar Zoom</button>
+                    <button type="button" id="btn-mov-remover-foto" class="btn-secundario">Remover Foto</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="acoes-form-mov">
+                <button type="button" id="btn-cancelar-edicao-mov" class="btn-voltar" hidden>
+                  Cancelar Correção
+                </button>
+                <button type="submit" id="btn-salvar-mov" class="btn-gigante btn-verde-solido">
+                  Guardar Entrada de Dinheiro
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CRIAR / EDITAR CAIXA
+       ========================================================= -->
+  <div id="modal-caixa" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-caixa" hidden>
+    <div class="modal-caixa">
+      <h2 id="titulo-modal-caixa" class="modal-titulo">Criar Nova Caixa</h2>
+      <p class="modal-subtitulo">Dê um nome claro para organizar suas verbas e tópicos.</p>
+
+      <form id="form-caixa">
+        <div class="grupo-campo">
+          <label for="input-caixa-nome" class="rotulo-grande">Nome da Caixa</label>
+          <input id="input-caixa-nome" type="text" class="campo-texto-grande" placeholder="Ex.: PDDE, Merenda, Reforma, APM..." maxlength="50" required />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-caixa-desc" class="rotulo-grande">Breve descrição (Opcional)</label>
+          <input id="input-caixa-desc" type="text" class="campo-texto-grande" placeholder="Ex.: Verbas e contas desta área" maxlength="120" />
+        </div>
+
+        <div class="modal-botoes modal-botoes-espacados">
+          <button type="button" id="btn-excluir-caixa" class="btn-acao-apagar" hidden>Excluir Caixa</button>
+          <div class="modal-botoes-grupo">
+            <button type="button" id="btn-cancelar-caixa" class="btn-voltar">Cancelar</button>
+            <button type="submit" id="btn-salvar-caixa" class="btn-primario-grande">Salvar Caixa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CRIAR / EDITAR TÓPICO (NOME, CONTA, VERBA E INFORMAÇÕES)
+       ========================================================= -->
+  <div id="modal-topico" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-topico" hidden>
+    <div class="modal-caixa">
+      <h2 id="titulo-modal-topico" class="modal-titulo">Novo Tópico na Caixa</h2>
+      <p class="modal-subtitulo">Coloque o nome do tópico e as informações de conta ou origem da verba.</p>
+
+      <form id="form-topico">
+        <div class="grupo-campo">
+          <label for="input-topico-nome" class="rotulo-grande">Nome do Tópico</label>
+          <input id="input-topico-nome" type="text" class="campo-texto-grande" placeholder="Ex.: Conta Banco do Brasil, Material, Reparos..." maxlength="50" required />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-topico-conta" class="rotulo-grande">Conta Bancária / Onde está a verba (Opcional)</label>
+          <input id="input-topico-conta" type="text" class="campo-texto-grande" placeholder="Ex.: Banco do Brasil • Ag. 1234 • Conta 56789-0" maxlength="120" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-topico-origem" class="rotulo-grande">De onde vem esta verba (Opcional)</label>
+          <input id="input-topico-origem" type="text" class="campo-texto-grande" placeholder="Ex.: FNDE, Prefeitura, APM, Emenda..." maxlength="120" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-topico-obs" class="rotulo-grande">Informações e Anotações (Opcional)</label>
+          <textarea id="input-topico-obs" class="campo-textarea-grande" rows="3" placeholder="Anote regras, prazos ou detalhes importantes sobre este tópico..." maxlength="260"></textarea>
+        </div>
+
+        <div class="modal-botoes modal-botoes-espacados">
+          <button type="button" id="btn-excluir-topico" class="btn-acao-apagar" hidden>Excluir Tópico</button>
+          <div class="modal-botoes-grupo">
+            <button type="button" id="btn-cancelar-topico" class="btn-voltar">Cancelar</button>
+            <button type="submit" id="btn-salvar-topico" class="btn-primario-grande">Salvar Tópico</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ESCOLA, SENHA E CÓPIA DE SEGURANÇA
+       ========================================================= -->
+  <div id="modal-config-escola" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="titulo-config-escola" hidden>
+    <div class="modal-caixa">
+      <h2 id="titulo-config-escola" class="modal-titulo">Escola, Senha e Cópia de Segurança</h2>
+      <p class="modal-subtitulo">Personalize o nome da escola ou troque a senha de 4 números.</p>
+
+      <form id="form-config-escola">
+        <div class="grupo-campo">
+          <label for="input-config-nome-escola" class="rotulo-grande">Nome da Escola</label>
+          <input id="input-config-nome-escola" type="text" class="campo-texto-grande" maxlength="80" required />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-config-novo-pin" class="rotulo-grande">Nova Senha de 4 Números (opcional)</label>
+          <input id="input-config-novo-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" class="campo-texto-grande" placeholder="Ex.: 4829" autocomplete="new-password" />
+        </div>
+
+        <div class="grupo-campo">
+          <label for="input-config-confirma-pin" class="rotulo-grande">Repita a Nova Senha</label>
+          <input id="input-config-confirma-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" class="campo-texto-grande" placeholder="Repita os 4 números" autocomplete="new-password" />
+        </div>
+
+        <div class="modal-botoes">
+          <button type="button" id="btn-cancelar-config" class="btn-voltar">Cancelar</button>
+          <button type="submit" class="btn-primario-grande">Salvar Alterações</button>
+        </div>
+      </form>
+
+      <hr class="divisor-modal" />
+
+      <div>
+        <h3 class="subtitulo-modal-secao">Cópia de Segurança</h3>
+        <p class="modal-subtitulo">Guarde todas as caixas, tópicos, contas e fotos em um arquivo seguro.</p>
+        <div class="modal-botoes modal-botoes-coluna">
+          <button type="button" id="btn-baixar-backup" class="btn-primario-grande btn-verde-solido">
+            Guardar Cópia de Segurança Agora
+          </button>
+          <button type="button" id="btn-restaurar-backup" class="btn-voltar">
+            Recuperar Cópia de Segurança Salva
+          </button>
+        </div>
+        <input id="input-arquivo-backup" type="file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: VISUALIZAR NOTINHA COM ZOOM
+       ========================================================= -->
+  <div id="modal-visualizar-notinha" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-notinha" hidden>
+    <div class="modal-caixa modal-notinha-grande">
+      <div class="modal-notinha-topo">
+        <h2 id="titulo-modal-notinha" class="modal-titulo">Comprovante / Notinha</h2>
+        <button type="button" id="btn-fechar-notinha" class="btn-perigo-grande">Fechar</button>
+      </div>
+      <div id="controles-zoom-notinha" class="controles-zoom">
+        <button type="button" id="btn-zoom-mais" class="btn-primario-grande">Aumentar (+)</button>
+        <button type="button" id="btn-zoom-menos" class="btn-voltar">Diminuir (-)</button>
+        <button type="button" id="btn-zoom-normal" class="btn-voltar">Normal</button>
+      </div>
+      <div id="area-imagem-notinha" class="area-imagem-notinha"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMAÇÃO SEGURA
+       ========================================================= -->
+  <div id="modal-confirmacao" class="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacao" hidden>
+    <div class="modal-caixa">
+      <h2 id="titulo-confirmacao" class="modal-titulo">Confirmar ação</h2>
+      <p id="texto-confirmacao" class="modal-subtitulo"></p>
+      <div class="modal-botoes">
+        <button type="button" id="btn-confirmacao-nao" class="btn-voltar">Não, Voltar</button>
+        <button type="button" id="btn-confirmacao-sim" class="btn-perigo-grande">Sim, Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="input-anexo-rapido" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden />
+
+  <!-- =========================================================
+       FOLHA DE IMPRESSÃO / PDF DA CAIXA
+       ========================================================= -->
+  <div id="folha-impressao" class="folha-impressao" hidden>
+    <div class="folha-cabecalho">
+      <h1 id="relatorio-nome-escola" class="folha-titulo">Caixa Escolar Fácil</h1>
+      <h2 id="relatorio-nome-caixa" class="folha-subtitulo">Relatório da Caixa</h2>
+      <p id="relatorio-data-geracao" class="folha-meta"></p>
+    </div>
+
+    <div class="folha-resumo-quadro">
+      <div class="folha-coluna-valor">
+        <span>Total que Entrou:</span>
+        <strong id="relatorio-total-entradas">R$ 0,00</strong>
+      </div>
+      <div class="folha-coluna-valor">
+        <span>Total que Saiu:</span>
+        <strong id="relatorio-total-saidas">R$ 0,00</strong>
+      </div>
+      <div class="folha-coluna-valor">
+        <span>Sobrando:</span>
+        <strong id="relatorio-total-saldo">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <div id="relatorio-corpo-topicos"></div>
+
+    <div class="folha-assinaturas">
+      <div class="folha-linha-assinatura">
+        <div class="linha-traco"></div>
+        <strong>Diretor(a) Escolar</strong>
+      </div>
+      <div class="folha-linha-assinatura">
+        <div class="linha-traco"></div>
+        <strong>Conselho Escolar / Tesoureiro(a)</strong>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
-  "name": "Caixa Escolar Fácil",
-  "short_name": "Caixa Escolar",
+  "name": "CE COMPOSITOR LUIZ CARLOS DA VILA — Caixa Escolar",
+  "short_name": "CE Luiz Carlos",
   "description": "Sistema simples e seguro para controle de verbas e prestação de contas de escolas públicas.",
   "start_url": "./index.html",
   "display": "standalone",

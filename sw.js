@@ -1,4 +1,4 @@
-const CACHE_NOME = 'caixa-escolar-facil-v7';
+const CACHE_NOME = 'caixa-escolar-facil-v8';
 const ARQUIVOS_BASE = [
   './',
   './index.html',

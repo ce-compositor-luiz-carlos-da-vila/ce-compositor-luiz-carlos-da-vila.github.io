@@ -24,7 +24,6 @@ import {
   atualizarMovimentacao,
   vincularNotinhaNaMovimentacao,
   removerMovimentacao,
-  limparExemplosDemonstracao,
   atualizarConfiguracoesEscola,
   obterSessaoLembrada,
   definirSessaoLembrada,
@@ -78,8 +77,6 @@ const el = {
 
   // Tela 1: Caixas
   telaCaixas: document.getElementById('tela-caixas'),
-  faixaExemplo: document.getElementById('faixa-exemplo'),
-  btnLimparExemplos: document.getElementById('btn-limpar-exemplos'),
   geralEntradas: document.getElementById('geral-entradas'),
   geralSaidas: document.getElementById('geral-saidas'),
   geralSaldo: document.getElementById('geral-saldo'),
@@ -332,7 +329,6 @@ function abrirCaixa(caixaId) {
    RENDERIZAÇÃO TELA 1: MINHAS CAIXAS
    ========================================================================== */
 function renderizarTelaCaixas() {
-  el.faixaExemplo.hidden = !estadoUI.dados.modoDemonstracao;
   el.topoNomeEscola.textContent = estadoUI.dados.escola.nome;
 
   // Resumo geral de todas as caixas
@@ -979,19 +975,6 @@ function configurarEventos() {
       'Sair do sistema?',
       'Na próxima vez o sistema vai pedir sua senha de 4 números novamente.',
       sairSistema
-    );
-  });
-
-  // Limpar exemplos
-  el.btnLimparExemplos.addEventListener('click', () => {
-    abrirConfirmacao(
-      'Limpar os exemplos e começar do zero?',
-      'Isso apaga as caixas de demonstração e cria uma caixa limpa para você começar com seus dados reais.',
-      () => {
-        limparExemplosDemonstracao(estadoUI.dados);
-        renderizarTelaCaixas();
-        mostrarAviso('Pronto! Agora você pode renomear e criar suas próprias caixas.');
-      }
     );
   });
 
